@@ -94,6 +94,16 @@ runs:
         def sha256_text(value: str) -> str:
           return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
+        # RFC 6962 domain-separated hashing for the Merkle tree:
+        #   MTH({d}) = SHA-256(0x00 || d)
+        #   MTH(left,right) = SHA-256(0x01 || left || right)
+        # Prevents second-preimage attacks (leaf vs internal node ambiguity).
+        def merkle_leaf_hash(data_hex: str) -> str:
+          return hashlib.sha256(b"\x00" + bytes.fromhex(data_hex)).hexdigest()
+
+        def merkle_node_hash(left_hex: str, right_hex: str) -> str:
+          return hashlib.sha256(b"\x01" + bytes.fromhex(left_hex) + bytes.fromhex(right_hex)).hexdigest()
+
         def local_hmac_step(secret_key: str, metadata_hash: str, previous_hash: str) -> str:
           payload = f"{metadata_hash}{previous_hash}".encode("utf-8")
           return hmac.new(secret_key.encode("utf-8"), payload, hashlib.sha256).hexdigest()
@@ -150,13 +160,13 @@ runs:
         def merkle_root(leaves: list[str]) -> str:
           if not leaves:
             raise SystemExit("step-spec must contain at least one step")
-          nodes = [sha256_text(normalized_hash(item)) for item in leaves]
+          nodes = [merkle_leaf_hash(normalized_hash(item)) for item in leaves]
           while len(nodes) > 1:
             next_level = []
             for index in range(0, len(nodes), 2):
               left = nodes[index]
               right = nodes[index + 1] if index + 1 < len(nodes) else left
-              next_level.append(sha256_text(left + right))
+              next_level.append(merkle_node_hash(left, right))
             nodes = next_level
           return nodes[0]
 
@@ -228,6 +238,8 @@ runs:
             "final_voucher": previous,
           },
           "merkle_tree": {
+            "version": 2,
+            "algorithm": "rfc6962-sha256",
             "leaves": leaves,
             "root_hash": merkle_root([item["hash"] for item in leaves]),
           },
