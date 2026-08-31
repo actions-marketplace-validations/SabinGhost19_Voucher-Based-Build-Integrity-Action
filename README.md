@@ -34,7 +34,7 @@ This action builds a VBBI voucher from an ordered list of build steps, applies H
 
 ```yaml
 - name: Attach VBBI attestation
-  uses: SabinGhost19/Voucher-Based-Build-Integrity-Action@v1
+  uses: SabinGhost19/Voucher-Based-Build-Integrity-Action@1.0
   with:
     image: ghcr.io/${{ github.repository_owner }}/demo-api@${{ steps.build.outputs.digest }}
     commit-sha: ${{ github.sha }}
@@ -47,7 +47,7 @@ This action builds a VBBI voucher from an ordered list of build steps, applies H
 
 ```yaml
 - name: Attach VBBI attestation via Vault Transit
-  uses: SabinGhost19/Voucher-Based-Build-Integrity-Action@v1
+  uses: SabinGhost19/Voucher-Based-Build-Integrity-Action@1.0
   with:
     image: ghcr.io/${{ github.repository_owner }}/demo-api@${{ steps.build.outputs.digest }}
     commit-sha: ${{ github.sha }}
@@ -58,3 +58,4 @@ This action builds a VBBI voucher from an ordered list of build steps, applies H
     vault-transit-algorithm: sha2-256
     slsa-level: 3
 ```
+
